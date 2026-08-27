@@ -1,0 +1,1424 @@
+import React, { useState } from 'react';
+import {
+  Sparkles, BookOpen, Gamepad2, CheckCircle2, Award, Share2, QrCode, Search,
+  FileText, Upload, MessageSquare, Plus, Play, ShieldCheck,
+  Eye, Send, ChevronRight, Layers, Trash2, Copy,
+  Bot, RefreshCw as RotateIcon, CheckCircle,
+  MessageCircle, CheckSquare, Edit3, X, Sliders, Sparkle, ArrowRight
+} from 'lucide-react';
+
+const DEFAULT_DEMO_DATA = {
+  teacherName: "Ostyana, S.Kom.",
+  schoolName: "SMK Kartikatama Metro",
+  academicYear: "2025/2026",
+  educationLevel: "SMK",
+  grade: "X",
+  phase: "E",
+  subject: "Informatika",
+  element: "Jaringan Komputer dan Internet",
+  topic: "Sistem WLAN (Wireless Local Area Network)",
+  subtopics: [
+    "1. Pengertian & Konsep Dasar WLAN",
+    "2. Komponen Utuk Perangkat WLAN",
+    "3. Fungsi & Konfigurasi Access Point",
+    "4. Pengaturan SSID & Keamanan Network",
+    "5. Enkripsi & Protocol Keamanan WLAN"
+  ],
+  characteristics: "Interaktif, Game Based, Problem Based",
+  duration: "3 JP x 45 Menit",
+  selectedTemplate: "Game Based"
+};
+
+const BANK_CP_INITIAL = [
+  {
+    id: "cp-smk-01",
+    educationLevel: "SMK",
+    phase: "E",
+    grade: "X",
+    subject: "Informatika",
+    element: "Jaringan Komputer dan Internet",
+    cpText: "Pada akhir fase E, peserta didik mampu menerapkan enkapsulasi jaringan, konfigurasi perangkat jaringan lokal dan nirkabel (WLAN), memahami arsitektur jaringan LAN/WLAN, serta mempraktikkan pengamanan jaringan nirkabel sederhana secara bertanggung jawab.",
+    documentName: "CP_SMK_Informatika_2024.pdf",
+    page: 142,
+    curriculumYear: "2024",
+    isOfficial: true
+  },
+  {
+    id: "cp-sma-01",
+    educationLevel: "SMA",
+    phase: "F",
+    grade: "XI",
+    subject: "Informatika",
+    element: "Sistem Komputer & Jaringan",
+    cpText: "Pada akhir fase F, peserta didik memahami mekanisme komunikasi data pada jaringan komputer nirkabel, arsitektur protokol internet, serta mengkonfigurasi server jaringan sederhana.",
+    documentName: "CP_SMA_Informatika_2024.pdf",
+    page: 88,
+    curriculumYear: "2024",
+    isOfficial: true
+  },
+  {
+    id: "cp-smp-01",
+    educationLevel: "SMP",
+    phase: "D",
+    grade: "VIII",
+    subject: "Informatika",
+    element: "Jaringan Komputer dan Internet",
+    cpText: "Pada akhir fase D, peserta didik memahami konsep dasar konektivitas internet melalui jaringan kabel dan nirkabel (Wi-Fi, Bluetooth) serta pentingnya enkripsi data.",
+    documentName: "CP_SMP_Informatika_2024.pdf",
+    page: 54,
+    curriculumYear: "2024",
+    isOfficial: true
+  }
+];
+
+const INITIAL_MPI_PROJECT = {
+  id: "mpi-wlan-101",
+  slug: "sistem-wlan-kelas-x",
+  title: "Sistem WLAN & Keamanan Jaringan Nirkabel",
+  teacherName: "Ostyana, S.Kom.",
+  schoolName: "SMK Kartikatama Metro",
+  subject: "Informatika",
+  grade: "X",
+  phase: "E",
+  educationLevel: "SMK",
+  qualityScore: 92,
+  status: "Published", // Draft, Published, Revision
+  visibility: "Public", // Draft, Link Only, Public
+  cpSource: "CP_SMK_Informatika_2024.pdf (Hal. 142)",
+  cpText: "Pada akhir fase E, peserta didik mampu menerapkan konfigurasi perangkat jaringan nirkabel (WLAN) dan pengamanan jaringan nirkabel secara bertanggung jawab.",
+  objectives: [
+    "Menjelaskan pengertian dan prinsip kerja Wireless Local Area Network (WLAN).",
+    "Mengidentifikasi fungsi komponen utama WLAN seperti Access Point, Router, dan Wireless Card.",
+    "Mengatur SSID dan menerapkan keamanan jaringan nirkabel dengan protokol WPA2/WPA3."
+  ],
+  materials: [
+    {
+      id: "mat-1",
+      title: "1. Pengertian & Konsep WLAN",
+      summary: "WLAN adalah teknologi komunikasi data nirkabel berbasis gelombang radio (RF) yang memungkinkan transmisi data tanpa kabel fisik.",
+      content: "Wireless Local Area Network (WLAN) memanfaatkan gelombang elektromagnetik untuk mengirimkan data udara. Keunggulan utamanya adalah fleksibilitas dan efisiensi instalasi. Standar yang digunakan adalah keluarga IEEE 802.11 (a/b/g/n/ac/ax).",
+      example: "Wi-Fi di cafe, sekolah, atau rumah yang memungkinkan HP dan Laptop terkoneksi tanpa kabel LAN."
+    },
+    {
+      id: "mat-2",
+      title: "2. Komponen Utama & Access Point",
+      summary: "Perangkat penyusun WLAN meliputi Access Point (AP), Wireless Network Interface Card (NIC), dan Controller.",
+      content: "Access Point bertindak sebagai hub pusat nirkabel yang mengonversi sinyal jaringan kabel menjadi sinyal radio. AP memancarkan SSID agar dapat ditemukan oleh client.",
+      example: "Access Point TP-Link atau Ubiquiti yang terpasang di langit-langit lab komputer SMK."
+    },
+    {
+      id: "mat-3",
+      title: "3. SSID & Enkripsi Keamanan",
+      summary: "SSID merupakan nama identitas jaringan, sedangkan enkripsi WPA2/WPA3 melindungi paket data dari sniffing.",
+      content: "Tanpa enkripsi, data nirkabel mudah disadap. WPA2-PSK menggunakan algoritma AES untuk menyandi kata sandi dan transaksi data antar client dan AP.",
+      example: "Kata sandi Wi-Fi sekolah yang menggunakan kombinasi huruf, angka, dan karakter unik."
+    }
+  ],
+  games: [
+    {
+      id: "g-1",
+      type: "quiz_race",
+      title: "🎮 Game 1: WLAN Speed Runner",
+      instruction: "Jawab pertanyaan dengan cepat dan tepat untuk membawa robot MIPI mencapai Access Point!",
+      questions: [
+        {
+          q: "Apa nama standar internasional keluarga protokol teknologi Wi-Fi / WLAN?",
+          options: ["IEEE 802.3", "IEEE 802.11", "ISO 9001", "IPX/SPX"],
+          answer: 1,
+          explanation: "IEEE 802.11 adalah spesifikasi teknis standar untuk WLAN."
+        },
+        {
+          q: "Perangkat yang berfungsi memancarkan sinyal radio nirkabel ke client adalah...",
+          options: ["Switch Hub", "Access Point", "RJ-45 Crimper", "Fiber Patch Cord"],
+          answer: 1,
+          explanation: "Access Point (AP) mengalirkan data jaringan nirkabel."
+        },
+        {
+          q: "Protokol pengamanan Wi-Fi yang paling aman saat ini adalah...",
+          options: ["WEP Open", "WPA3-Personal", "No Password", "MAC Filter Only"],
+          answer: 1,
+          explanation: "WPA3 memberikan perlindungan enkripsi paling mutakhir."
+        }
+      ]
+    }
+  ],
+  questions: [
+    {
+      id: "q-1",
+      question: "Mengapa enkripsi WPA2/WPA3 sangat direkomendasikan dibandingkan WEP pada jaringan WLAN?",
+      options: [
+        "Karena WEP menyebabkan koneksi internet menjadi lebih lambat",
+        "Karena WEP memiliki celah keamanan kunci enkripsi yang mudah diretas",
+        "Karena WEP tidak mendukung Access Point merk terbaru",
+        "Karena WEP memerlukan kabel LAN tambahan"
+      ],
+      correctAnswer: 1,
+      explanation: "WEP menggunakan vektor inisialisasi yang pendek dan rentan disadap hacker dalam hitungan menit."
+    },
+    {
+      id: "q-2",
+      question: "Sebuah SMK memasang Access Point di ruang guru. Namun sinyal di kelas sebelah sangat lemah. Faktor utama penyebab hal ini adalah...",
+      options: [
+        "Jumlah kabel LAN terlalu panjang",
+        "Atenuasi akibat penghalang dinding beton dan interferensi gelombang radio",
+        "Port switch rusak total",
+        "IP Address client bentrok"
+      ],
+      correctAnswer: 1,
+      explanation: "Gelombang radio 2.4GHz / 5GHz mengalami pelemahan (atenuasi) ketika menembus penghalang padat seperti beton."
+    }
+  ],
+  reflection: [
+    "Apa hal paling menarik yang baru Anda pahami tentang keamanan Wi-Fi?",
+    "Langkah konkret apa yang akan Anda lakukan untuk mengamankan Wi-Fi rumah/sekolah Anda?",
+    "Skala pemahaman Anda terhadap konfigurasi Access Point (1 - 5)?"
+  ]
+};
+
+export default function App() {
+  // Navigation & Role State
+  const [currentRole, setCurrentRole] = useState('guru'); // 'guru', 'fasilitator', 'admin'
+  const [activeTab, setActiveTab] = useState('landing'); // 'landing', 'dashboard', 'wizard', 'player', 'bank_cp', 'showcase', 'facilitator', 'admin_cp'
+  
+  // Data States
+  const [bankCP, setBankCP] = useState(BANK_CP_INITIAL);
+  const [currentMPI, setCurrentMPI] = useState(INITIAL_MPI_PROJECT);
+  const [wizardStep, setWizardStep] = useState(1);
+  const [wizardData, setWizardData] = useState(DEFAULT_DEMO_DATA);
+  const [selectedCP, setSelectedCP] = useState(BANK_CP_INITIAL[0]);
+  
+  // Showcase & Facilitator Submissions
+  const [publicShowcases, setPublicShowcases] = useState([INITIAL_MPI_PROJECT]);
+  const [submissions, setSubmissions] = useState([
+    {
+      id: "sub-1",
+      teacherName: "Ostyana, S.Kom.",
+      school: "SMK Kartikatama Metro",
+      mpiTitle: "Sistem WLAN & Keamanan Jaringan Nirkabel",
+      subject: "Informatika",
+      grade: "X - SMK",
+      qualityScore: 92,
+      status: "Published",
+      submittedAt: "2026-08-27",
+      feedback: "Materi dan game sangat interaktif! Sangat relevan dengan CP Informatika Fase E. Disetujui untuk digunakan di kelas.",
+      rubric: { curriculum: 95, material: 92, interactivity: 90, game: 88, questions: 94, creativity: 90 },
+      mpiData: INITIAL_MPI_PROJECT
+    },
+    {
+      id: "sub-2",
+      teacherName: "Ahmad Fauzi, S.Pd.",
+      school: "SMA Negeri 1 Metro",
+      mpiTitle: "Prinsip Enkripsi & Keamanan Siber Wi-Fi",
+      subject: "Informatika",
+      grade: "XI - SMA",
+      qualityScore: 84,
+      status: "Perlu Revisi",
+      submittedAt: "2026-08-26",
+      feedback: "Tambahkan contoh konkret tentang protokol WPA3 dan perjelas instruksi game Quiz Race pada modul 2.",
+      rubric: { curriculum: 88, material: 82, interactivity: 85, game: 80, questions: 86, creativity: 84 },
+      mpiData: {
+        ...INITIAL_MPI_PROJECT,
+        id: "mpi-wlan-102",
+        title: "Prinsip Enkripsi & Keamanan Siber Wi-Fi",
+        teacherName: "Ahmad Fauzi, S.Pd.",
+        schoolName: "SMA Negeri 1 Metro",
+        grade: "XI",
+        educationLevel: "SMA",
+        qualityScore: 84
+      }
+    }
+  ]);
+
+  // Review Modal State (For Facilitators & Teachers)
+  const [reviewModalSubmission, setReviewModalSubmission] = useState(null);
+  const [editingFeedback, setEditingFeedback] = useState("");
+  const [editingStatus, setEditingStatus] = useState("Published");
+
+  // UI Control States
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [genProgress, setGenProgress] = useState(0);
+  const [genStepText, setGenStepText] = useState("");
+  const [showMipiAssistant, setShowMipiAssistant] = useState(false);
+  const [chatMessages, setChatMessages] = useState([
+    { sender: 'mipi', text: '👋 Halo! Saya MIPI, AI Assistant Anda. Ada yang bisa saya bantu untuk merancang atau mengedit Media Pembelajaran Interaktif (MPI) hari ini?' }
+  ]);
+  const [chatInput, setChatInput] = useState('');
+  const [showQrModal, setShowQrModal] = useState(false);
+  const [copiedToast, setCopiedToast] = useState(false);
+  const [toastMessage, setToastMessage] = useState("");
+
+  const triggerToast = (msg) => {
+    setToastMessage(msg);
+    setCopiedToast(true);
+    setTimeout(() => setCopiedToast(false), 3000);
+  };
+
+  const handleAIGenerateMPI = async () => {
+    setIsGenerating(true);
+    setGenProgress(10);
+    setGenStepText("🧠 Menganalisis CP & Struktur Kurikulum...");
+
+    setTimeout(() => {
+      setGenProgress(35);
+      setGenStepText("📚 Menyusun Materi & Ilustrasi Pembelajaran...");
+    }, 1200);
+
+    setTimeout(() => {
+      setGenProgress(65);
+      setGenStepText("🎮 Merancang Game Interaktif Speed Runner...");
+    }, 2500);
+
+    setTimeout(() => {
+      setGenProgress(85);
+      setGenStepText("📝 Membuat Soal Tes Evaluasi HOTS & Refleksi...");
+    }, 3800);
+
+    setTimeout(() => {
+      setGenProgress(100);
+      setGenStepText("✨ Quality Check Selesai! Score 94/100");
+      
+      const updatedMPI = {
+        ...currentMPI,
+        title: wizardData.topic || currentMPI.title,
+        teacherName: wizardData.teacherName,
+        schoolName: wizardData.schoolName,
+        subject: wizardData.subject,
+        grade: wizardData.grade,
+        phase: wizardData.phase,
+        educationLevel: wizardData.educationLevel,
+        cpSource: selectedCP ? selectedCP.documentName : "CP Manual",
+        cpText: selectedCP ? selectedCP.cpText : currentMPI.cpText,
+        qualityScore: Math.floor(Math.random() * 8) + 90
+      };
+
+      setCurrentMPI(updatedMPI);
+      setIsGenerating(false);
+      setWizardStep(7); // Jump to Editor/Builder step
+    }, 4800);
+  };
+
+  // Function to view & play an MPI from submissions
+  const handleViewMPIFromSubmission = (sub) => {
+    setCurrentMPI(sub.mpiData || {
+      ...INITIAL_MPI_PROJECT,
+      title: sub.mpiTitle,
+      teacherName: sub.teacherName,
+      schoolName: sub.school,
+      qualityScore: sub.qualityScore
+    });
+    setActiveTab('player');
+    triggerToast(`Membuka MPI Player: "${sub.mpiTitle}"`);
+  };
+
+  // Function for teachers to load & adopt/edit an MPI into active workspace
+  const handleAdoptAndUseMPI = (sub) => {
+    const loadedData = sub.mpiData || {
+      ...INITIAL_MPI_PROJECT,
+      title: sub.mpiTitle,
+      teacherName: sub.teacherName,
+      schoolName: sub.school,
+      qualityScore: sub.qualityScore
+    };
+
+    setCurrentMPI(loadedData);
+    setWizardData(prev => ({
+      ...prev,
+      teacherName: loadedData.teacherName || prev.teacherName,
+      schoolName: loadedData.schoolName || prev.schoolName,
+      subject: loadedData.subject || prev.subject,
+      topic: loadedData.title || prev.topic,
+      grade: loadedData.grade || prev.grade,
+      phase: loadedData.phase || prev.phase
+    }));
+    setActiveTab('wizard');
+    setWizardStep(7); // Jump directly to builder/editor
+    triggerToast(`MPI "${sub.mpiTitle}" berhasil dimuat ke Studio Editor!`);
+  };
+
+  const handleOpenReviewModal = (sub) => {
+    setReviewModalSubmission(sub);
+    setEditingFeedback(sub.feedback || "");
+    setEditingStatus(sub.status || "Published");
+  };
+
+  const handleSaveReview = () => {
+    if (!reviewModalSubmission) return;
+
+    setSubmissions(prev => prev.map(s => {
+      if (s.id === reviewModalSubmission.id) {
+        return {
+          ...s,
+          feedback: editingFeedback,
+          status: editingStatus
+        };
+      }
+      return s;
+    }));
+
+    setReviewModalSubmission(null);
+    triggerToast("Feedback & Status Review Berhasil Disimpan!");
+  };
+
+  const handleSendMessage = () => {
+    if (!chatInput.trim()) return;
+    const userMsg = chatInput;
+    setChatMessages(prev => [...prev, { sender: 'user', text: userMsg }]);
+    setChatInput('');
+
+    setTimeout(() => {
+      setChatMessages(prev => [
+        ...prev,
+        { sender: 'mipi', text: `Sip! Saya telah mencatat saran Anda tentang "${userMsg}". Saya siap membantu merevisi materi, memperdalam soal HOTS, atau mengoptimalkan interaktivitas game!` }
+      ]);
+    }, 800);
+  };
+
+  const handleCopyLink = () => {
+    triggerToast("Link MPI Berhasil Disalin ke Clipboard!");
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-50 text-slate-800 font-sans flex flex-col selection:bg-indigo-500 selection:text-white">
+      {/* Toast Notification */}
+      {copiedToast && (
+        <div className="fixed top-20 right-5 z-50 bg-emerald-600 text-white px-4 py-3 rounded-xl shadow-xl flex items-center space-x-2 animate-bounce">
+          <CheckCircle2 className="w-5 h-5" />
+          <span className="font-medium text-sm">{toastMessage}</span>
+        </div>
+      )}
+
+      {/* HEADER NAVBAR */}
+      <header className="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+          <div className="flex items-center space-x-3 cursor-pointer" onClick={() => setActiveTab('landing')}>
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 via-violet-600 to-cyan-500 flex items-center justify-center text-white font-bold shadow-md shadow-indigo-200">
+              ✦
+            </div>
+            <div>
+              <div className="font-extrabold text-slate-900 tracking-tight text-lg flex items-center space-x-1">
+                <span>MPI GENERATOR AI</span>
+                <span className="text-xs px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 font-semibold">Pro 2026</span>
+              </div>
+              <p className="text-[10px] text-slate-500 font-medium">AI Learning Studio • Review & Adapt Engine</p>
+            </div>
+          </div>
+
+          <nav className="hidden md:flex items-center space-x-1 lg:space-x-6 text-sm font-medium">
+            <button
+              onClick={() => setActiveTab('landing')}
+              className={`px-3 py-2 rounded-lg transition ${activeTab === 'landing' ? 'bg-indigo-50 text-indigo-600 font-semibold' : 'text-slate-600 hover:text-indigo-600'}`}
+            >
+              Beranda
+            </button>
+            <button
+              onClick={() => setActiveTab('dashboard')}
+              className={`px-3 py-2 rounded-lg transition ${activeTab === 'dashboard' ? 'bg-indigo-50 text-indigo-600 font-semibold' : 'text-slate-600 hover:text-indigo-600'}`}
+            >
+              Dashboard Guru
+            </button>
+            <button
+              onClick={() => setActiveTab('bank_cp')}
+              className={`px-3 py-2 rounded-lg transition ${activeTab === 'bank_cp' ? 'bg-indigo-50 text-indigo-600 font-semibold' : 'text-slate-600 hover:text-indigo-600'}`}
+            >
+              Bank CP 📚
+            </button>
+            <button
+              onClick={() => setActiveTab('showcase')}
+              className={`px-3 py-2 rounded-lg transition ${activeTab === 'showcase' ? 'bg-indigo-50 text-indigo-600 font-semibold' : 'text-slate-600 hover:text-indigo-600'}`}
+            >
+              Galeri Karya 🌟
+            </button>
+            <button
+              onClick={() => setActiveTab('facilitator')}
+              className={`px-3 py-2 rounded-lg transition ${activeTab === 'facilitator' ? 'bg-amber-50 text-amber-700 font-semibold' : 'text-slate-600 hover:text-amber-600'}`}
+            >
+              Penilaian & Review 📋
+            </button>
+            {currentRole === 'admin' && (
+              <button
+                onClick={() => setActiveTab('admin_cp')}
+                className={`px-3 py-2 rounded-lg transition ${activeTab === 'admin_cp' ? 'bg-purple-50 text-purple-700 font-semibold' : 'text-slate-600 hover:text-purple-600'}`}
+              >
+                Admin CP ⚙️
+              </button>
+            )}
+          </nav>
+
+          <div className="flex items-center space-x-3">
+            <div className="hidden lg:flex items-center bg-slate-100 p-1 rounded-xl text-xs font-medium">
+              <span className="px-2 text-slate-500">Role:</span>
+              <button
+                onClick={() => { setCurrentRole('guru'); setActiveTab('dashboard'); }}
+                className={`px-2.5 py-1 rounded-lg transition ${currentRole === 'guru' ? 'bg-white text-indigo-600 font-bold shadow-sm' : 'text-slate-600'}`}
+              >
+                Guru
+              </button>
+              <button
+                onClick={() => { setCurrentRole('fasilitator'); setActiveTab('facilitator'); }}
+                className={`px-2.5 py-1 rounded-lg transition ${currentRole === 'fasilitator' ? 'bg-white text-amber-600 font-bold shadow-sm' : 'text-slate-600'}`}
+              >
+                Fasilitator
+              </button>
+            </div>
+
+            <button
+              onClick={() => { setActiveTab('wizard'); setWizardStep(1); }}
+              className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-semibold text-sm shadow-md flex items-center space-x-2 transition transform active:scale-95"
+            >
+              <Sparkles className="w-4 h-4 text-cyan-300" />
+              <span>✨ Buat MPI</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* MAIN CONTENT ROUTER */}
+      <main className="flex-grow">
+        
+        {/* ==================== VIEW 1: LANDING PAGE ==================== */}
+        {activeTab === 'landing' && (
+          <div className="space-y-16 pb-20">
+            <section className="relative overflow-hidden pt-12 pb-16 lg:pt-20 lg:pb-24 bg-gradient-to-b from-indigo-50/70 via-white to-slate-50">
+              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                  
+                  <div className="lg:col-span-7 space-y-6 text-center lg:text-left">
+                    <div className="inline-flex items-center space-x-2 px-3 py-1.5 rounded-full bg-indigo-100/80 border border-indigo-200 text-indigo-800 text-xs font-semibold">
+                      <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
+                      <span>AI Studio & Sistem Review Media Pembelajaran Interaktif</span>
+                    </div>
+
+                    <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-slate-900 tracking-tight leading-tight">
+                      Rancang, Review & Pakai <br />
+                      <span className="bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 via-violet-600 to-cyan-500">
+                        MPI Interaktif Berkualitas
+                      </span>
+                    </h1>
+
+                    <p className="text-base sm:text-lg text-slate-600 max-w-2xl font-normal leading-relaxed">
+                      Rancang materi pembelajaran, game edukasi, dan soal HOTS secara otomatis. Guru dan Fasilitator dapat meninjau, memberikan umpan balik, serta menggunakan kembali karya MPI yang telah lulus review.
+                    </p>
+
+                    <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start space-y-3 sm:space-y-0 sm:space-x-4 pt-2">
+                      <button
+                        onClick={() => { setActiveTab('wizard'); setWizardStep(1); }}
+                        className="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-indigo-600 via-violet-600 to-cyan-600 text-white font-bold text-base shadow-xl shadow-indigo-300/50 hover:shadow-indigo-400/60 flex items-center justify-center space-x-3 transition transform hover:-translate-y-0.5 active:scale-95"
+                      >
+                        <Sparkles className="w-5 h-5 text-cyan-200" />
+                        <span>✨ BUAT MPI SEKARANG</span>
+                      </button>
+
+                      <button
+                        onClick={() => { setActiveTab('facilitator'); }}
+                        className="w-full sm:w-auto px-6 py-4 rounded-2xl bg-white border border-slate-300 hover:border-amber-400 text-slate-700 hover:text-amber-700 font-semibold text-base shadow-sm flex items-center justify-center space-x-2 transition"
+                      >
+                        <CheckSquare className="w-5 h-5 text-amber-600" />
+                        <span>REVIEW & REVIEW MPI</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="lg:col-span-5 relative">
+                    <div className="relative mx-auto max-w-md bg-white rounded-3xl p-6 shadow-2xl border border-slate-200/80">
+                      <div className="flex items-center justify-between pb-4 border-b border-slate-100">
+                        <span className="text-xs font-bold text-indigo-600">PREVIEW STUDIO</span>
+                        <span className="text-xs font-bold px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded-full">Score 92/100</span>
+                      </div>
+
+                      <div className="py-6 space-y-4 text-center">
+                        <h3 className="text-2xl font-black text-slate-800 tracking-tight">
+                          SISTEM WLAN & Wi-Fi
+                        </h3>
+                        <p className="text-xs text-slate-500">Ostyana, S.Kom. • SMK Kartikatama Metro</p>
+
+                        <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-left space-y-1">
+                          <span className="text-[11px] font-bold text-emerald-900 flex items-center space-x-1">
+                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                            <span>Catatan Review Fasilitator:</span>
+                          </span>
+                          <p className="text-xs text-emerald-800 italic">
+                            "Materi dan game sangat baik! Sangat relevan dengan CP Informatika Fase E. Disetujui untuk digunakan."
+                          </p>
+                        </div>
+
+                        <div className="flex space-x-2 pt-2">
+                          <button
+                            onClick={() => setActiveTab('player')}
+                            className="flex-1 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs shadow-md flex items-center justify-center space-x-1"
+                          >
+                            <Play className="w-4 h-4 fill-white" />
+                            <span>MAINKAN MPI</span>
+                          </button>
+                          <button
+                            onClick={() => handleAdoptAndUseMPI(submissions[0])}
+                            className="flex-1 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-md flex items-center justify-center space-x-1"
+                          >
+                            <Copy className="w-4 h-4" />
+                            <span>PAKAI & EDIT</span>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+            </section>
+          </div>
+        )}
+
+        {/* ==================== VIEW 2: DASHBOARD GURU ==================== */}
+        {activeTab === 'dashboard' && (
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+              <div>
+                <span className="text-xs font-bold text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full">Dashboard Guru</span>
+                <h1 className="text-2xl font-black text-slate-900 mt-1">
+                  Selamat datang, {wizardData.teacherName}
+                </h1>
+                <p className="text-xs text-slate-500">{wizardData.schoolName} • Tahun Pelajaran {wizardData.academicYear}</p>
+              </div>
+
+              <div className="flex items-center space-x-3">
+                <button
+                  onClick={() => { setActiveTab('wizard'); setWizardStep(1); }}
+                  className="px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-md flex items-center space-x-2 transition"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>BUAT MPI BARU</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Submissions Feedback Banner for Teachers */}
+            {submissions.some(s => s.status === 'Perlu Revisi') && (
+              <div className="bg-amber-50 border border-amber-300 p-5 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm">
+                <div className="space-y-1">
+                  <div className="flex items-center space-x-2">
+                    <span className="px-2.5 py-0.5 rounded-full bg-amber-200 text-amber-900 text-xs font-bold">Catatan Revisi Fasilitator</span>
+                    <span className="text-xs font-bold text-amber-900">1 MPI Memerlukan Perbaikan</span>
+                  </div>
+                  <p className="text-xs text-amber-800">
+                    "{submissions.find(s => s.status === 'Perlu Revisi')?.feedback}"
+                  </p>
+                </div>
+                <button
+                  onClick={() => handleAdoptAndUseMPI(submissions.find(s => s.status === 'Perlu Revisi'))}
+                  className="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs rounded-xl shadow whitespace-nowrap flex items-center space-x-1"
+                >
+                  <Edit3 className="w-4 h-4" />
+                  <span>PERBAIKI MPI SEKARANG</span>
+                </button>
+              </div>
+            )}
+
+            {/* MPI Projects Table */}
+            <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden space-y-4">
+              <div className="p-5 border-b border-slate-100 flex items-center justify-between">
+                <h3 className="font-bold text-slate-900 text-lg flex items-center space-x-2">
+                  <Layers className="w-5 h-5 text-indigo-600" />
+                  <span>Karya MPI Saya & Hasil Review</span>
+                </h3>
+              </div>
+
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-sm">
+                  <thead className="bg-slate-50 text-slate-500 font-semibold text-xs border-y border-slate-100">
+                    <tr>
+                      <th className="p-4">Judul MPI</th>
+                      <th className="p-4">Mapel & Kelas</th>
+                      <th className="p-4">Status Review</th>
+                      <th className="p-4">Quality Score</th>
+                      <th className="p-4 text-right">Aksi (Lihat & Pakai)</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 font-medium text-slate-700">
+                    {submissions.map((sub) => (
+                      <tr key={sub.id} className="hover:bg-slate-50/80 transition">
+                        <td className="p-4">
+                          <div className="font-bold text-slate-900">{sub.mpiTitle}</div>
+                          <div className="text-xs text-slate-400">Pengajar: {sub.teacherName}</div>
+                        </td>
+                        <td className="p-4">
+                          <div>{sub.subject}</div>
+                          <div className="text-xs text-slate-400">{sub.grade}</div>
+                        </td>
+                        <td className="p-4">
+                          <span className={`px-2.5 py-1 rounded-full text-xs font-bold ${sub.status === 'Published' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}`}>
+                            {sub.status}
+                          </span>
+                        </td>
+                        <td className="p-4">
+                          <span className="font-extrabold text-indigo-600">{sub.qualityScore} / 100</span>
+                        </td>
+                        <td className="p-4 text-right space-x-2">
+                          <button
+                            onClick={() => handleViewMPIFromSubmission(sub)}
+                            className="px-3 py-1.5 rounded-lg bg-slate-900 text-white hover:bg-slate-800 text-xs font-bold inline-flex items-center space-x-1"
+                          >
+                            <Play className="w-3.5 h-3.5" />
+                            <span>Lihat MPI</span>
+                          </button>
+                          <button
+                            onClick={() => handleAdoptAndUseMPI(sub)}
+                            className="px-3 py-1.5 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 text-xs font-bold inline-flex items-center space-x-1"
+                          >
+                            <Copy className="w-3.5 h-3.5" />
+                            <span>Pakai MPI Ini</span>
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ==================== VIEW 3: BANK CAPAIAN PEMBELAJARAN (CP) ==================== */}
+        {activeTab === 'bank_cp' && (
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+            <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+              <div>
+                <span className="text-xs font-bold text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full">Source of Truth</span>
+                <h2 className="text-2xl font-black text-slate-900 mt-1">BANK CAPAIAN PEMBELAJARAN (CP) RESMI</h2>
+                <p className="text-xs text-slate-500">
+                  Data CP berasal dari dokumen resmi Kurikulum Merdeka. AI menggunakan CP ini sebagai acuan utama pembuatan MPI.
+                </p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {bankCP.map((cp) => (
+                <div key={cp.id} className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:border-indigo-300 transition space-y-4 flex flex-col justify-between">
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <span className="px-3 py-1 rounded-lg bg-indigo-100 text-indigo-800 text-xs font-bold">
+                        {cp.educationLevel} • Fase {cp.phase} (Kelas {cp.grade})
+                      </span>
+                      <span className="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded font-mono">
+                        Dokumen: {cp.documentName}
+                      </span>
+                    </div>
+
+                    <h4 className="font-bold text-slate-900 text-base">
+                      {cp.subject} — Elemen: {cp.element}
+                    </h4>
+
+                    <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-700 leading-relaxed italic">
+                      "{cp.cpText}"
+                    </div>
+                  </div>
+
+                  <div className="pt-3 border-t border-slate-100 flex items-center justify-between">
+                    <span className="text-[11px] text-emerald-600 font-semibold flex items-center space-x-1">
+                      <CheckCircle className="w-3.5 h-3.5" />
+                      <span>Dokumen CP Terverifikasi</span>
+                    </span>
+
+                    <button
+                      onClick={() => {
+                        setSelectedCP(cp);
+                        setWizardData(prev => ({
+                          ...prev,
+                          educationLevel: cp.educationLevel,
+                          phase: cp.phase,
+                          grade: cp.grade,
+                          subject: cp.subject,
+                          element: cp.element
+                        }));
+                        setActiveTab('wizard');
+                        setWizardStep(3);
+                      }}
+                      className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-sm flex items-center space-x-1.5 transition"
+                    >
+                      <span>✓ GUNAKAN CP INI</span>
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* ==================== VIEW 4: MPI GENERATOR WIZARD ==================== */}
+        {activeTab === 'wizard' && (
+          <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+            <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h2 className="text-xl font-black text-slate-900">✨ MPI AI GENERATOR STUDIO</h2>
+                  <p className="text-xs text-slate-500">Langkah {wizardStep} dari 10: Merancang Media Pembelajaran Interaktif</p>
+                </div>
+                <span className="text-xs font-bold text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full">
+                  Step {wizardStep} / 10
+                </span>
+              </div>
+
+              <div className="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                <div
+                  className="bg-gradient-to-r from-indigo-600 to-cyan-500 h-full transition-all duration-300"
+                  style={{ width: `${(wizardStep / 10) * 100}%` }}
+                ></div>
+              </div>
+            </div>
+
+            <div className="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+
+              {wizardStep === 1 && (
+                <div className="space-y-4">
+                  <h3 className="text-lg font-bold text-slate-900">01. Identitas Guru & Satuan Pendidikan</h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="text-xs font-bold text-slate-700 block mb-1">Nama Lengkap Guru</label>
+                      <input
+                        type="text"
+                        value={wizardData.teacherName}
+                        onChange={(e) => setWizardData({ ...wizardData, teacherName: e.target.value })}
+                        className="w-full p-3 rounded-xl border border-slate-300 text-sm"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-xs font-bold text-slate-700 block mb-1">Nama Sekolah / Instansi</label>
+                      <input
+                        type="text"
+                        value={wizardData.schoolName}
+                        onChange={(e) => setWizardData({ ...wizardData, schoolName: e.target.value })}
+                        className="w-full p-3 rounded-xl border border-slate-300 text-sm"
+                      />
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {wizardStep === 2 && (
+                <div className="space-y-4">
+                  <h3 className="text-lg font-bold text-slate-900">02. Target Pembelajaran & Kelas</h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                      <label className="text-xs font-bold text-slate-700 block mb-1">Tingkat Satuan</label>
+                      <select
+                        value={wizardData.educationLevel}
+                        onChange={(e) => setWizardData({ ...wizardData, educationLevel: e.target.value })}
+                        className="w-full p-3 rounded-xl border border-slate-300 text-sm bg-white"
+                      >
+                        <option>SD</option>
+                        <option>SMP</option>
+                        <option>SMA</option>
+                        <option>SMK</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="text-xs font-bold text-slate-700 block mb-1">Fase Kurikulum</label>
+                      <select
+                        value={wizardData.phase}
+                        onChange={(e) => setWizardData({ ...wizardData, phase: e.target.value })}
+                        className="w-full p-3 rounded-xl border border-slate-300 text-sm bg-white"
+                      >
+                        <option>A</option>
+                        <option>B</option>
+                        <option>C</option>
+                        <option>D</option>
+                        <option>E</option>
+                        <option>F</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="text-xs font-bold text-slate-700 block mb-1">Kelas</label>
+                      <input
+                        type="text"
+                        value={wizardData.grade}
+                        onChange={(e) => setWizardData({ ...wizardData, grade: e.target.value })}
+                        className="w-full p-3 rounded-xl border border-slate-300 text-sm"
+                      />
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {wizardStep === 3 && (
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-lg font-bold text-slate-900">03. Capaian Pembelajaran (CP) Selected</h3>
+                    <button onClick={() => setActiveTab('bank_cp')} className="text-xs font-bold text-indigo-600 hover:underline">
+                      Pilih dari Bank CP 📚
+                    </button>
+                  </div>
+                  {selectedCP && (
+                    <div className="p-4 bg-indigo-50 border border-indigo-200 rounded-xl space-y-1">
+                      <span className="text-xs font-bold text-indigo-900">{selectedCP.subject} ({selectedCP.educationLevel} Fase {selectedCP.phase})</span>
+                      <p className="text-xs text-slate-700 italic">"{selectedCP.cpText}"</p>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {wizardStep === 4 && (
+                <div className="space-y-4">
+                  <h3 className="text-lg font-bold text-slate-900">04. Judul Topik & Subtopik</h3>
+                  <div>
+                    <label className="text-xs font-bold text-slate-700 block mb-1">Judul Utama MPI</label>
+                    <input
+                      type="text"
+                      value={wizardData.topic}
+                      onChange={(e) => setWizardData({ ...wizardData, topic: e.target.value })}
+                      className="w-full p-3 rounded-xl border border-slate-300 text-sm font-bold"
+                    />
+                  </div>
+                </div>
+              )}
+
+              {wizardStep === 5 && (
+                <div className="space-y-4">
+                  <h3 className="text-lg font-bold text-slate-900">05. Pilihan Model Template</h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    {["Game Based", "Story Based", "Exploration", "Quiz Based", "Project Based"].map((tpl) => (
+                      <div
+                        key={tpl}
+                        onClick={() => setWizardData({ ...wizardData, selectedTemplate: tpl })}
+                        className={`p-4 rounded-xl border cursor-pointer transition ${wizardData.selectedTemplate === tpl ? 'border-indigo-600 bg-indigo-50 ring-2 ring-indigo-200' : 'border-slate-200'}`}
+                      >
+                        <h5 className="font-bold text-sm text-slate-900">{tpl}</h5>
+                        <p className="text-[11px] text-slate-500">Pendekatan interaktif {tpl.toLowerCase()}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {wizardStep === 6 && (
+                <div className="space-y-6 text-center py-6">
+                  {!isGenerating ? (
+                    <div className="space-y-4 max-w-lg mx-auto">
+                      <div className="w-16 h-16 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center mx-auto">
+                        <Sparkles className="w-8 h-8 animate-bounce" />
+                      </div>
+                      <h3 className="text-xl font-black text-slate-900">Siap Generate Struktur MPI</h3>
+                      <button
+                        onClick={handleAIGenerateMPI}
+                        className="w-full py-4 rounded-2xl bg-gradient-to-r from-indigo-600 via-violet-600 to-cyan-500 text-white font-bold text-base shadow-lg transition active:scale-95"
+                      >
+                        ✨ GENERATE SEKARANG
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="space-y-6 max-w-md mx-auto">
+                      <RotateIcon className="w-10 h-10 text-indigo-600 animate-spin mx-auto" />
+                      <h4 className="font-bold text-slate-800 text-base">{genStepText}</h4>
+                      <div className="w-full bg-slate-100 h-3 rounded-full overflow-hidden">
+                        <div className="bg-indigo-600 h-full transition-all duration-300" style={{ width: `${genProgress}%` }}></div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {wizardStep === 7 && (
+                <div className="space-y-6">
+                  <div className="flex items-center justify-between border-b pb-3">
+                    <h3 className="text-lg font-bold text-slate-900">07. Edit & Haluskan Konten MPI</h3>
+                    <span className="text-xs font-semibold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full">✓ Live Editor Ready</span>
+                  </div>
+
+                  <div className="space-y-4">
+                    <div>
+                      <label className="text-xs font-bold text-slate-700 block mb-1">Judul MPI</label>
+                      <input
+                        type="text"
+                        value={currentMPI.title}
+                        onChange={(e) => setCurrentMPI({ ...currentMPI, title: e.target.value })}
+                        className="w-full p-3 rounded-xl border border-slate-300 text-sm font-bold"
+                      />
+                    </div>
+
+                    <div className="space-y-3">
+                      <h4 className="text-xs font-bold uppercase text-slate-500">Materi Pembelajaran</h4>
+                      {currentMPI.materials.map((m, idx) => (
+                        <div key={m.id} className="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-2">
+                          <input
+                            type="text"
+                            value={m.title}
+                            onChange={(e) => {
+                              const mats = [...currentMPI.materials];
+                              mats[idx].title = e.target.value;
+                              setCurrentMPI({ ...currentMPI, materials: mats });
+                            }}
+                            className="w-full p-2 bg-white rounded border border-slate-300 text-xs font-bold"
+                          />
+                          <textarea
+                            value={m.content}
+                            onChange={(e) => {
+                              const mats = [...currentMPI.materials];
+                              mats[idx].content = e.target.value;
+                              setCurrentMPI({ ...currentMPI, materials: mats });
+                            }}
+                            rows={2}
+                            className="w-full p-2 bg-white rounded border border-slate-300 text-xs"
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {wizardStep === 8 && (
+                <div className="space-y-4 text-center py-6">
+                  <Play className="w-12 h-12 text-indigo-600 mx-auto" />
+                  <h3 className="text-xl font-bold">{currentMPI.title}</h3>
+                  <button
+                    onClick={() => setActiveTab('player')}
+                    className="px-6 py-3 bg-slate-900 text-white font-bold rounded-xl text-xs"
+                  >
+                    Buka Player Penuh 🚀
+                  </button>
+                </div>
+              )}
+
+              {wizardStep === 9 && (
+                <div className="space-y-4">
+                  <h3 className="text-lg font-bold">09. Quality Checker Score: {currentMPI.qualityScore}/100</h3>
+                  <p className="text-xs text-slate-500">Hasil audit AI mengenai relevansi CP, keterbacaan, dan kelayakan game.</p>
+                </div>
+              )}
+
+              {wizardStep === 10 && (
+                <div className="space-y-6 text-center py-4">
+                  <CheckCircle2 className="w-16 h-16 text-emerald-500 mx-auto" />
+                  <h3 className="text-2xl font-black text-slate-900">🎉 MPI siap digunakan!</h3>
+                  <div className="flex justify-center space-x-3">
+                    <button
+                      onClick={() => handleAdoptAndUseMPI({ mpiTitle: currentMPI.title, teacherName: wizardData.teacherName, school: wizardData.schoolName, qualityScore: currentMPI.qualityScore, mpiData: currentMPI })}
+                      className="px-5 py-3 rounded-xl bg-indigo-600 text-white font-bold text-xs"
+                    >
+                      Pakai Dalam Pembelajaran
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              <div className="pt-6 border-t border-slate-100 flex items-center justify-between">
+                <button
+                  disabled={wizardStep === 1}
+                  onClick={() => setWizardStep(prev => Math.max(1, prev - 1))}
+                  className="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs"
+                >
+                  Kembali
+                </button>
+
+                <button
+                  onClick={() => {
+                    if (wizardStep === 10) {
+                      setActiveTab('dashboard');
+                    } else {
+                      setWizardStep(prev => Math.min(10, prev + 1));
+                    }
+                  }}
+                  className="px-6 py-2.5 rounded-xl bg-indigo-600 text-white font-bold text-xs shadow-md"
+                >
+                  {wizardStep === 10 ? "Ke Dashboard" : "Langkah Berikutnya →"}
+                </button>
+              </div>
+
+            </div>
+          </div>
+        )}
+
+        {/* ==================== VIEW 5: INTERACTIVE RUNNABLE MPI PLAYER ==================== */}
+        {activeTab === 'player' && (
+          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+            <div className="bg-slate-900 text-white p-4 rounded-2xl flex items-center justify-between shadow-xl">
+              <div className="flex items-center space-x-3">
+                <div className="w-8 h-8 rounded-lg bg-indigo-500 flex items-center justify-center font-bold text-white text-xs">
+                  ✦
+                </div>
+                <div>
+                  <h2 className="font-bold text-sm text-slate-100">{currentMPI.title}</h2>
+                  <p className="text-[10px] text-slate-400">{currentMPI.teacherName} • {currentMPI.schoolName}</p>
+                </div>
+              </div>
+
+              <div className="flex items-center space-x-2">
+                <button
+                  onClick={() => handleAdoptAndUseMPI({ mpiTitle: currentMPI.title, teacherName: currentMPI.teacherName, school: currentMPI.schoolName, qualityScore: currentMPI.qualityScore, mpiData: currentMPI })}
+                  className="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-xs font-bold rounded-lg text-white flex items-center space-x-1"
+                >
+                  <Copy className="w-3.5 h-3.5" />
+                  <span>Gunakan / Edit MPI Ini</span>
+                </button>
+                <button
+                  onClick={() => setActiveTab('dashboard')}
+                  className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-xs font-semibold rounded-lg text-white"
+                >
+                  Tutup Player
+                </button>
+              </div>
+            </div>
+
+            <div className="bg-white rounded-3xl border border-slate-200 shadow-xl overflow-hidden min-h-[500px] flex flex-col justify-between">
+              <div className="p-6 sm:p-10 space-y-6">
+                <div className="inline-block px-3 py-1 bg-indigo-100 text-indigo-800 rounded-full text-xs font-bold">
+                  Modul Interactive Player Mode
+                </div>
+
+                <h3 className="text-2xl font-black text-slate-900">
+                  {currentMPI.materials[0]?.title || "Materi Pembelajaran WLAN"}
+                </h3>
+
+                <p className="text-slate-700 text-sm leading-relaxed">
+                  {currentMPI.materials[0]?.content}
+                </p>
+
+                <div className="p-4 bg-amber-50 border-l-4 border-amber-400 rounded-r-xl space-y-1">
+                  <span className="text-xs font-bold text-amber-900">💡 Contoh Kasus & Simulasi:</span>
+                  <p className="text-xs text-amber-800">{currentMPI.materials[0]?.example}</p>
+                </div>
+
+                {/* Runnable Mini Game Widget */}
+                <div className="pt-4 border-t border-slate-100 space-y-4">
+                  <div className="flex items-center space-x-2 text-violet-700 font-bold text-sm">
+                    <Gamepad2 className="w-5 h-5" />
+                    <span>Tantangan Mini Game Interaktif:</span>
+                  </div>
+
+                  <div className="p-5 bg-violet-950 text-white rounded-2xl space-y-4">
+                    <p className="text-xs font-medium text-violet-200">
+                      Q: {currentMPI.games[0]?.questions[0]?.q || "Apa standar internasional jaringan WLAN / Wi-Fi?"}
+                    </p>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      {(currentMPI.games[0]?.questions[0]?.options || ["IEEE 802.3", "IEEE 802.11", "ISO 9001", "IPX/SPX"]).map((opt, i) => (
+                        <button
+                          key={i}
+                          onClick={() => {
+                            if (i === 1) {
+                              alert("🎉 Benar sekali! Sinyal Wi-Fi mengacu pada standar IEEE 802.11");
+                            } else {
+                              alert("❌ Jawaban belum tepat. Coba lagi!");
+                            }
+                          }}
+                          className="p-3 bg-violet-900/80 hover:bg-violet-800 rounded-xl text-left text-xs font-semibold transition border border-violet-800"
+                        >
+                          {opt}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="p-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-xs font-bold text-slate-600">
+                <span>Modul 1 dari 3</span>
+                <button
+                  onClick={() => handleAdoptAndUseMPI({ mpiTitle: currentMPI.title, teacherName: currentMPI.teacherName, school: currentMPI.schoolName, qualityScore: currentMPI.qualityScore, mpiData: currentMPI })}
+                  className="px-4 py-2 rounded-xl bg-indigo-600 text-white flex items-center space-x-1"
+                >
+                  <Copy className="w-3.5 h-3.5" />
+                  <span>Gunakan MPI Ini Ke Studio</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ==================== VIEW 6: GALERI SHOWCASE ==================== */}
+        {activeTab === 'showcase' && (
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+            <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-2">
+              <span className="text-xs font-bold text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full">Galeri Karya Terverifikasi</span>
+              <h2 className="text-2xl font-black text-slate-900">🌟 GALERI KARYA GURU INDONESIA</h2>
+              <p className="text-xs text-slate-500">Mengeksplorasi Media Pembelajaran Interaktif yang disetujui untuk digunakan di sekolah.</p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {publicShowcases.map((sc) => (
+                <div key={sc.id} className="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-lg transition overflow-hidden flex flex-col justify-between">
+                  <div className="p-6 space-y-3">
+                    <div className="flex items-center justify-between">
+                      <span className="px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[11px] font-bold">
+                        {sc.educationLevel} • Kelas {sc.grade}
+                      </span>
+                      <span className="text-xs font-extrabold text-amber-500">⭐ {sc.qualityScore}/100</span>
+                    </div>
+
+                    <h4 className="font-bold text-slate-900 text-lg leading-snug">{sc.title}</h4>
+                    <p className="text-xs text-slate-500">👩‍🏫 {sc.teacherName} • {sc.schoolName}</p>
+                  </div>
+
+                  <div className="p-4 bg-slate-50 border-t border-slate-100 flex items-center space-x-2">
+                    <button
+                      onClick={() => handleViewMPIFromSubmission({ mpiTitle: sc.title, teacherName: sc.teacherName, school: sc.schoolName, qualityScore: sc.qualityScore, mpiData: sc })}
+                      className="flex-1 py-2 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-xl shadow-xs transition flex items-center justify-center space-x-1"
+                    >
+                      <Play className="w-3.5 h-3.5" />
+                      <span>Lihat MPI</span>
+                    </button>
+                    <button
+                      onClick={() => handleAdoptAndUseMPI({ mpiTitle: sc.title, teacherName: sc.teacherName, school: sc.schoolName, qualityScore: sc.qualityScore, mpiData: sc })}
+                      className="flex-1 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl shadow-xs transition flex items-center justify-center space-x-1"
+                    >
+                      <Copy className="w-3.5 h-3.5" />
+                      <span>Pakai MPI</span>
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* ==================== VIEW 7: REVIEW & PENILAIAN FASILITATOR / GURU ==================== */}
+        {activeTab === 'facilitator' && (
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+            <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+              <div>
+                <span className="text-xs font-bold text-amber-700 bg-amber-50 px-3 py-1 rounded-full">Review & Quality Control</span>
+                <h2 className="text-2xl font-black text-slate-900 mt-1">📋 PENILAIAN, REVIEW & PENGGUNAAN MPI</h2>
+                <p className="text-xs text-slate-500">
+                  Tempat Guru & Fasilitator dapat **melihat**, **memutar (*interactive preview*)**, **memberikan umpan balik**, serta **mengadopsi (*menggunakan*)** MPI hasil review.
+                </p>
+              </div>
+
+              <div className="flex items-center space-x-2">
+                <span className="text-xs font-bold text-slate-500">Total Pengajuan:</span>
+                <span className="px-3 py-1 rounded-full bg-slate-900 text-white font-bold text-xs">{submissions.length} MPI</span>
+              </div>
+            </div>
+
+            {/* Submissions Monitoring Table */}
+            <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+              <div className="p-4 border-b border-slate-100 bg-slate-50 flex items-center justify-between">
+                <h3 className="font-bold text-xs text-slate-700 uppercase tracking-wider">Daftar Karya MPI Untuk Direview & Digunakan</h3>
+                <span className="text-[11px] text-indigo-600 font-bold">Klik "Lihat MPI" untuk mencoba atau "Pakai MPI" untuk mengedit</span>
+              </div>
+
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-sm">
+                  <thead className="bg-slate-100 text-slate-600 font-semibold text-xs border-b border-slate-200">
+                    <tr>
+                      <th className="p-4">Guru & Sekolah</th>
+                      <th className="p-4">Judul MPI</th>
+                      <th className="p-4">Quality Score</th>
+                      <th className="p-4">Status Review</th>
+                      <th className="p-4 text-right">Aksi Review & Pakai MPI</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 text-xs font-medium">
+                    {submissions.map((sub) => (
+                      <tr key={sub.id} className="hover:bg-slate-50/80 transition">
+                        <td className="p-4">
+                          <div className="font-bold text-slate-900">{sub.teacherName}</div>
+                          <div className="text-[11px] text-slate-400">{sub.school}</div>
+                        </td>
+                        <td className="p-4">
+                          <div className="font-bold text-indigo-900">{sub.mpiTitle}</div>
+                          <div className="text-[11px] text-slate-400">{sub.subject} ({sub.grade})</div>
+                        </td>
+                        <td className="p-4 font-extrabold text-indigo-600 text-sm">
+                          {sub.qualityScore} / 100
+                        </td>
+                        <td className="p-4">
+                          <span className={`px-2.5 py-1 rounded-full font-bold text-[10px] ${sub.status === 'Published' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}`}>
+                            {sub.status === 'Published' ? '✓ Disetujui / Published' : '🔄 Perlu Revisi'}
+                          </span>
+                        </td>
+                        <td className="p-4 text-right space-x-2 whitespace-nowrap">
+                          {/* 1. LIHAT / PLAY MPI */}
+                          <button
+                            onClick={() => handleViewMPIFromSubmission(sub)}
+                            className="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-lg font-bold text-xs inline-flex items-center space-x-1 shadow-xs"
+                            title="Putar MPI secara interaktif"
+                          >
+                            <Play className="w-3.5 h-3.5" />
+                            <span>Lihat MPI</span>
+                          </button>
+
+                          {/* 2. PAKAI & ADOPSI MPI */}
+                          <button
+                            onClick={() => handleAdoptAndUseMPI(sub)}
+                            className="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-bold text-xs inline-flex items-center space-x-1 shadow-xs"
+                            title="Gunakan dan edit MPI ini di kelas Anda"
+                          >
+                            <Copy className="w-3.5 h-3.5" />
+                            <span>Pakai MPI Ini</span>
+                          </button>
+
+                          {/* 3. BERI FEEDBACK & EDIT SKOR */}
+                          <button
+                            onClick={() => handleOpenReviewModal(sub)}
+                            className="px-3 py-1.5 bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 rounded-lg font-bold text-xs inline-flex items-center space-x-1"
+                          >
+                            <MessageCircle className="w-3.5 h-3.5" />
+                            <span>Feedback Review</span>
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ==================== VIEW 8: ADMIN BANK CP UPLOADER ==================== */}
+        {activeTab === 'admin_cp' && (
+          <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+            <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+              <span className="text-xs font-bold text-purple-700 bg-purple-50 px-3 py-1 rounded-full">Admin Document Uploader</span>
+              <h2 className="text-2xl font-black text-slate-900">⚙️ UPLOAD DOKUMEN CP RESMI</h2>
+              <div className="border-2 border-dashed border-slate-300 p-8 rounded-2xl text-center space-y-3 bg-slate-50">
+                <Upload className="w-10 h-10 text-purple-600 mx-auto" />
+                <h4 className="font-bold text-slate-800 text-sm">Unggah Dokumen CP Kurikulum Merdeka (PDF)</h4>
+                <button
+                  onClick={() => triggerToast("Dokumen CP Resmi Berhasil Diunggah & Di-ekstrak!")}
+                  className="px-5 py-2.5 bg-purple-600 text-white font-bold text-xs rounded-xl shadow-md"
+                >
+                  + UNGGAH CP BARU
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+      </main>
+
+      {/* MODAL PENILAIAN & FEEDBACK REVIEW FASILITATOR */}
+      {reviewModalSubmission && (
+        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-xl w-full p-6 space-y-5 shadow-2xl animate-in fade-in">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div>
+                <span className="text-xs font-bold text-indigo-600 bg-indigo-50 px-2.5 py-0.5 rounded-full">Detail Review & Evaluasi</span>
+                <h3 className="text-lg font-black text-slate-900 mt-1">{reviewModalSubmission.mpiTitle}</h3>
+                <p className="text-xs text-slate-500">Guru: {reviewModalSubmission.teacherName} • {reviewModalSubmission.school}</p>
+              </div>
+              <button onClick={() => setReviewModalSubmission(null)} className="text-slate-400 hover:text-slate-600">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Rubric Radar Breakdown */}
+            <div className="space-y-2">
+              <label className="text-xs font-bold text-slate-700 uppercase tracking-wider block">Skor Rubrik Evaluasi (0 - 100)</label>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                {Object.entries(reviewModalSubmission.rubric || {}).map(([key, val]) => (
+                  <div key={key} className="p-2.5 bg-slate-50 rounded-xl border border-slate-200 text-center">
+                    <span className="text-[10px] uppercase text-slate-500 font-bold block">{key}</span>
+                    <span className="text-base font-black text-indigo-600">{val} / 100</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Status Selector */}
+            <div className="space-y-1">
+              <label className="text-xs font-bold text-slate-700 block">Status Hasil Review</label>
+              <select
+                value={editingStatus}
+                onChange={(e) => setEditingStatus(e.target.value)}
+                className="w-full p-3 rounded-xl border border-slate-300 text-xs font-bold bg-white"
+              >
+                <option value="Published">✓ Disetujui (Published & Siap Digunakan)</option>
+                <option value="Perlu Revisi">🔄 Perlu Revisi (Kirim Catatan Umpan Balik)</option>
+              </select>
+            </div>
+
+            {/* Feedback Input Text */}
+            <div className="space-y-1">
+              <label className="text-xs font-bold text-slate-700 block">Catatan Umpan Balik / Feedback untuk Guru</label>
+              <textarea
+                value={editingFeedback}
+                onChange={(e) => setEditingFeedback(e.target.value)}
+                rows={4}
+                placeholder="Tuliskan catatan perbaikan atau apresiasi terhadap karya MPI ini..."
+                className="w-full p-3 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+              />
+            </div>
+
+            {/* Action Buttons */}
+            <div className="pt-2 flex items-center justify-between border-t border-slate-100">
+              <button
+                onClick={() => {
+                  handleViewMPIFromSubmission(reviewModalSubmission);
+                  setReviewModalSubmission(null);
+                }}
+                className="px-4 py-2 bg-slate-900 text-white rounded-xl text-xs font-bold flex items-center space-x-1"
+              >
+                <Play className="w-3.5 h-3.5" />
+                <span>Uji Coba MPI</span>
+              </button>
+
+              <div className="flex space-x-2">
+                <button
+                  onClick={() => setReviewModalSubmission(null)}
+                  className="px-4 py-2 bg-slate-100 text-slate-700 rounded-xl text-xs font-bold"
+                >
+                  Batal
+                </button>
+                <button
+                  onClick={handleSaveReview}
+                  className="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold shadow-md"
+                >
+                  Simpan Review
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* MIPI ASSISTANT CHATBOX */}
+      {showMipiAssistant && (
+        <div className="fixed bottom-5 right-5 z-50 w-96 bg-white rounded-3xl border border-slate-200 shadow-2xl flex flex-col overflow-hidden animate-in fade-in">
+          <div className="p-4 bg-gradient-to-r from-indigo-900 to-violet-900 text-white flex items-center justify-between">
+            <div className="flex items-center space-x-2">
+              <Bot className="w-5 h-5 text-cyan-300" />
+              <span className="font-bold text-sm">MIPI AI Assistant</span>
+            </div>
+            <button onClick={() => setShowMipiAssistant(false)} className="text-slate-300 hover:text-white">
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+
+          <div className="p-4 h-72 overflow-y-auto space-y-3 bg-slate-50 text-xs">
+            {chatMessages.map((m, i) => (
+              <div key={i} className={`flex ${m.sender === 'user' ? 'justify-end' : 'justify-start'}`}>
+                <div className={`p-3 rounded-2xl max-w-[85%] ${m.sender === 'user' ? 'bg-indigo-600 text-white' : 'bg-white border border-slate-200 text-slate-800 shadow-xs'}`}>
+                  {m.text}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="p-3 bg-white border-t border-slate-100 flex items-center space-x-2">
+            <input
+              type="text"
+              value={chatInput}
+              onChange={(e) => setChatInput(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && handleSendMessage()}
+              placeholder="Tanya MIPI (e.g., Perbaiki instruksi game...)..."
+              className="flex-grow p-2.5 rounded-xl border border-slate-200 text-xs focus:outline-none"
+            />
+            <button onClick={handleSendMessage} className="p-2.5 bg-indigo-600 text-white rounded-xl">
+              <Send className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* FOOTER */}
+      <footer className="bg-slate-950 text-slate-400 border-t border-slate-900 py-12 text-xs">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4 text-center">
+          <div className="flex items-center justify-center space-x-2 text-white font-black text-base">
+            <span className="text-indigo-400">✦</span>
+            <span>MPI GENERATOR AI</span>
+          </div>
+          <p className="text-[11px] text-slate-500">
+            © 2026 MPI Generator AI • Platform Pembuatan, Review & Penggunaan Media Pembelajaran Interaktif untuk Guru Indonesia.
+          </p>
+        </div>
+      </footer>
+    </div>
+  );
+}
